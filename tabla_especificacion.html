@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tabla de Especificación · COBAED</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --paper: #f5f0e8;
+    --cream: #ede8dc;
+    --rust: #c0392b;
+    --gold: #d4a017;
+    --teal: #1a6b6b;
+    --sage: #6b8f71;
+    --accent: #e8420a;
+    --muted: #8a8070;
+    --card-bg: #ffffff;
+    --shadow: 0 4px 24px rgba(26,26,46,0.10);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--ink);
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 18px,
+      rgba(212,160,23,0.06) 18px,
+      rgba(212,160,23,0.06) 19px
+    );
+  }
+  .header-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    padding: 0.25rem 0.8rem;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    color: #fff;
+    line-height: 1.1;
+    position: relative;
+  }
+  header h1 em {
+    color: var(--gold);
+    font-style: italic;
+  }
+  header p {
+    color: rgba(255,255,255,0.55);
+    font-size: 0.9rem;
+    margin-top: 0.6rem;
+    font-weight: 300;
+    position: relative;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    background: var(--cream);
+    border-bottom: 2px solid rgba(26,26,46,0.08);
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+  }
+  .stat-item {
+    padding: 1rem 2rem;
+    text-align: center;
+    border-right: 1px solid rgba(26,26,46,0.1);
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    color: var(--ink);
+    display: block;
+  }
+  .stat-label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* FILTER BAR */
+  .filter-bar {
+    max-width: 1100px;
+    margin: 2rem auto 0;
+    padding: 0 1.5rem;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .filter-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 0.5rem;
+  }
+  .filter-btn {
+    border: 1.5px solid rgba(26,26,46,0.15);
+    background: #fff;
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 0.35rem 0.9rem;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+
+  /* GRID */
+  .subjects-grid {
+    max-width: 1100px;
+    margin: 1.5rem auto 4rem;
+    padding: 0 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.25rem;
+  }
+
+  /* SUBJECT CARD */
+  .subject-card {
+    background: var(--card-bg);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(26,26,46,0.07);
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    flex-direction: column;
+  }
+  .subject-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 32px rgba(26,26,46,0.15);
+  }
+  .card-header {
+    padding: 1.1rem 1.2rem 0.9rem;
+    position: relative;
+  }
+  .area-tag {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border-radius: 3px;
+    display: inline-block;
+    margin-bottom: 0.5rem;
+  }
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+  .card-count {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 0.3rem;
+    font-weight: 400;
+  }
+
+  /* Nivel bars */
+  .nivel-bars {
+    display: flex;
+    gap: 4px;
+    padding: 0.7rem 1.2rem;
+    background: var(--cream);
+  }
+  .nivel-seg {
+    height: 6px;
+    border-radius: 3px;
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+  .nivel-seg-fill { height: 100%; border-radius: 3px; }
+  .nivel-label {
+    font-size: 0.63rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 3px;
+  }
+  .nivel-wrap { flex: 1; }
+
+  /* Pills distribution */
+  .dist-row {
+    display: flex;
+    gap: 6px;
+    padding: 0.6rem 1.2rem 0.8rem;
+    flex-wrap: wrap;
+  }
+  .dist-pill {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.18rem 0.55rem;
+    border-radius: 12px;
+  }
+
+  .card-footer {
+    margin-top: auto;
+    padding: 0.8rem 1.2rem;
+    display: flex;
+    gap: 0.5rem;
+    border-top: 1px solid rgba(26,26,46,0.07);
+  }
+  .btn-detail {
+    flex: 1;
+    padding: 0.55rem 0;
+    border: none;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--ink);
+    color: #fff;
+  }
+  .btn-detail:hover { opacity: 0.85; }
+  .btn-pdf {
+    padding: 0.55rem 0.8rem;
+    border: 1.5px solid rgba(26,26,46,0.15);
+    border-radius: 6px;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--ink);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-pdf:hover { background: var(--cream); }
+
+  /* AREA COLORS */
+  .area-ingles    { background: #e8f4f0; color: #1a6b6b; }
+  .area-ciencias  { background: #fef0e0; color: #b8560a; }
+  .area-humanidades { background: #f0e8f8; color: #6b2fa0; }
+  .area-historia  { background: #e8eef8; color: #2040a0; }
+  .area-lengua    { background: #fce8e8; color: #a02020; }
+  .area-sociales  { background: #e8f8ec; color: #1a7a3a; }
+  .area-matematicas { background: #fffbe0; color: #8a6000; }
+  .area-informatica { background: #e8f0fe; color: #1a40a0; }
+
+  .bar-recordar { background: #4a9eff; }
+  .bar-comprender { background: #22c97a; }
+  .bar-aplicar { background: #ff7043; }
+  .pill-recordar { background: #e8f4ff; color: #1a60cc; }
+  .pill-comprender { background: #e0faf0; color: #0e8050; }
+  .pill-aplicar { background: #fff0ea; color: #c04010; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,26,46,0.65);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 14px;
+    max-width: 860px;
+    width: 100%;
+    max-height: 90vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 80px rgba(26,26,46,0.3);
+    animation: modalIn 0.25s ease;
+  }
+  @keyframes modalIn {
+    from { transform: translateY(30px) scale(0.97); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  .modal-head {
+    padding: 1.5rem 2rem 1.2rem;
+    border-bottom: 1px solid rgba(26,26,46,0.08);
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .modal-head-info { flex: 1; }
+  .modal-subject-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .modal-meta {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 0.3rem;
+  }
+  .modal-close {
+    background: var(--cream);
+    border: none;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    color: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .modal-close:hover { background: #ddd; }
+  .modal-body {
+    overflow-y: auto;
+    padding: 1.5rem 2rem;
+    flex: 1;
+  }
+  .modal-pdf-btn {
+    margin: 0 2rem 1.5rem;
+    padding: 0.65rem 1.2rem;
+    border: 2px solid var(--ink);
+    border-radius: 7px;
+    background: var(--ink);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .modal-pdf-btn:hover { background: #fff; color: var(--ink); }
+
+  /* TABLE */
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  .spec-table th {
+    background: var(--ink);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.65rem 0.9rem;
+    text-align: left;
+  }
+  .spec-table td {
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid rgba(26,26,46,0.07);
+    vertical-align: top;
+    line-height: 1.4;
+  }
+  .spec-table tr:hover td { background: var(--cream); }
+  .spec-table tr:nth-child(even) td { background: #fafafa; }
+  .spec-table tr:nth-child(even):hover td { background: var(--cream); }
+  .nivel-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 12px;
+    white-space: nowrap;
+  }
+  .nivel-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .nb-1 { background: #e8f4ff; color: #1a60cc; }
+  .nb-1 .nivel-dot { background: #4a9eff; }
+  .nb-2 { background: #e0faf0; color: #0e8050; }
+  .nb-2 .nivel-dot { background: #22c97a; }
+  .nb-3 { background: #fff0ea; color: #c04010; }
+  .nb-3 .nivel-dot { background: #ff7043; }
+
+  .row-num {
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    padding: 1rem 2rem;
+    border-top: 1px solid rgba(26,26,46,0.07);
+    background: var(--cream);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--muted); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  @media (max-width: 640px) {
+    .subjects-grid { grid-template-columns: 1fr; }
+    .modal-body { padding: 1rem; }
+    .modal-head { padding: 1rem; }
+    .modal-pdf-btn { margin: 0 1rem 1rem; }
+    .legend { padding: 0.75rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">COBAED · Ciclo 2026B</div>
+  <h1>Tabla de <em>Especificación</em></h1>
+  <p>Distribución de reactivos por materia, contenido y nivel cognitivo (Taxonomía de Bloom)</p>
+</header>
+
+<div class="stats-bar" id="statsBar"></div>
+
+<div class="filter-bar">
+  <span class="filter-label">Área:</span>
+  <button class="filter-btn active" onclick="filterArea('all', this)">Todas</button>
+  <button class="filter-btn" onclick="filterArea('inglés','this')" id="f-ingles">Inglés</button>
+  <button class="filter-btn" onclick="filterArea('CIENCIAS NATURALES','this')" id="f-ciencias">Ciencias Naturales</button>
+  <button class="filter-btn" onclick="filterArea('Humanidades','this')" id="f-humanidades">Humanidades</button>
+  <button class="filter-btn" onclick="filterArea('Recurso Sociocognitivo de Conciencia Histórica','this')" id="f-historia">Historia</button>
+  <button class="filter-btn" onclick="filterArea('Lengua y Comunicación','this')" id="f-lengua">Lengua y Com.</button>
+  <button class="filter-btn" onclick="filterArea('Ciencias Sociales','this')" id="f-sociales">Ciencias Sociales</button>
+  <button class="filter-btn" onclick="filterArea('MATEMÁTICAS','this')" id="f-mat">Matemáticas</button>
+  <button class="filter-btn" onclick="filterArea('Informática','this')" id="f-info">Informática</button>
+</div>
+
+<div class="subjects-grid" id="subjectsGrid"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOnBg(event)">
+  <div class="modal" id="modalBox">
+    <div class="modal-head">
+      <div class="modal-head-info">
+        <div id="modalAreaTag" class="area-tag" style="margin-bottom:0.4rem"></div>
+        <div class="modal-subject-name" id="modalSubjectName"></div>
+        <div class="modal-meta" id="modalMeta"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div style="padding: 0 2rem 0.5rem;">
+      <button class="modal-pdf-btn" id="modalPdfBtn">
+        ⬇ Descargar PDF
+      </button>
+    </div>
+    <div class="modal-body">
+      <table class="spec-table" id="modalTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Contenido Formativo</th>
+            <th>Indicador de Nivel Cognitivo</th>
+            <th>Nivel Cognitivo</th>
+          </tr>
+        </thead>
+        <tbody id="modalTbody"></tbody>
+      </table>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#4a9eff"></div> 1 – Recordar</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#22c97a"></div> 2 – Comprender</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ff7043"></div> 3 – Aplicar</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATOS COMPLETOS
+// ============================================================
+const DATA = [
+  // INGLÉS II
+  { materia:"Inglés II", area:"inglés", contenido:"Presente simple (forma afirmativa)", indicador:"Enunciado en forma presente afirmativa en tercera persona plural.", nivel:2 },
+  { materia:"Inglés II", area:"inglés", contenido:"Presente simple (forma afirmativa)", indicador:"Enunciado en forma presente afirmativa en tercera persona singular.", nivel:2 },
+  { materia:"Inglés II", area:"inglés", contenido:"Presente simple y adverbios de frecuencia", indicador:"Enunciado en forma presente afirmativa en primera persona singular con adverbio de frecuencia.", nivel:2 },
+  { materia:"Inglés II", area:"inglés", contenido:"Presente simple y adverbios de frecuencia", indicador:"Enunciado en forma presente afirmativa en tercera persona plural con adverbio de frecuencia.", nivel:2 },
+  { materia:"Inglés II", area:"inglés", contenido:"Presente simple (forma negativa)", indicador:"Enunciado en forma presente negativa en tercera persona plural.", nivel:2 },
+  { materia:"Inglés II", area:"inglés", contenido:"Preguntas con do/does", indicador:"Pregunta en forma presente en tercera persona plural con el auxiliar does.", nivel:2 },
+  { materia:"Inglés II", area:"inglés", contenido:"Momentos del día (in the morning, at night)", indicador:"Enunciado en forma presente afirmativa en tercera persona singular con momentos del día.", nivel:2 },
+  { materia:"Inglés II", area:"inglés", contenido:"Momentos del día (in the morning, at night)", indicador:"Enunciado en forma presente afirmativa en primera persona plural con momentos del día.", nivel:2 },
+  { materia:"Inglés II", area:"inglés", contenido:"Can / Can't (habilidad y permiso)", indicador:"Enunciado en forma presente afirmativa con can.", nivel:2 },
+  { materia:"Inglés II", area:"inglés", contenido:"Can / Can't (habilidad y permiso)", indicador:"Enunciado en forma presente negativa con can.", nivel:2 },
+  { materia:"Inglés II", area:"inglés", contenido:"Adjetivos relacionados con el clima y la ropa", indicador:"Enunciado en forma presente afirmativa en segunda persona sobre ropa y clima.", nivel:2 },
+  { materia:"Inglés II", area:"inglés", contenido:"Comparativos (bigger than, more interesting than)", indicador:"Enunciado comparativa con adjetivo de una sílaba.", nivel:2 },
+  { materia:"Inglés II", area:"inglés", contenido:"Comparativos (bigger than, more interesting than)", indicador:"Enunciado comparativa con adjetivo de más de dos sílabas.", nivel:2 },
+  { materia:"Inglés II", area:"inglés", contenido:"Adjetivos posesivos (his, her, their)", indicador:"Enunciado en forma presente con adjetivo posesivo.", nivel:2 },
+  { materia:"Inglés II", area:"inglés", contenido:"Adjetivos posesivos (his, her, their)", indicador:"Enunciado en forma presente con adjetivo posesivo.", nivel:2 },
+
+  // INGLÉS IV
+  { materia:"Inglés IV", area:"inglés", contenido:"Comprende oralmente expresiones cotidianas", indicador:"Enunciado en tiempo pasado afirmativa con used to.", nivel:2 },
+  { materia:"Inglés IV", area:"inglés", contenido:"Comprende oralmente expresiones cotidianas", indicador:"Enunciado en tiempo pasado negativa con usted.", nivel:2 },
+  { materia:"Inglés IV", area:"inglés", contenido:"Comprende oralmente expresiones cotidianas", indicador:"Enunciado en present perfect.", nivel:2 },
+  { materia:"Inglés IV", area:"inglés", contenido:"Comprende oralmente expresiones cotidianas", indicador:"Enunciado en present perfect.", nivel:2 },
+  { materia:"Inglés IV", area:"inglés", contenido:"Comprende oralmente expresiones cotidianas", indicador:"Enunciado en present perfect.", nivel:2 },
+  { materia:"Inglés IV", area:"inglés", contenido:"Utiliza oralmente expresiones cotidianas", indicador:"Enunciado con el auxiliar have to para necesidad.", nivel:2 },
+  { materia:"Inglés IV", area:"inglés", contenido:"Utiliza oralmente expresiones cotidianas", indicador:"Enunciado con el auxiliar have to en tercera persona para necesidad.", nivel:2 },
+  { materia:"Inglés IV", area:"inglés", contenido:"Utiliza oralmente expresiones cotidianas", indicador:"Enunciado con el auxiliar should para recomendación.", nivel:2 },
+  { materia:"Inglés IV", area:"inglés", contenido:"Utiliza oralmente expresiones cotidianas", indicador:"Enunciado con el auxiliar should en negativa para recomendación.", nivel:2 },
+  { materia:"Inglés IV", area:"inglés", contenido:"Utiliza oralmente expresiones cotidianas", indicador:"Enunciado con el auxiliar will para futuras acciones.", nivel:2 },
+  { materia:"Inglés IV", area:"inglés", contenido:"Interpreta adecuadamente textos escritos", indicador:"Enunciado con el cero condicional.", nivel:2 },
+  { materia:"Inglés IV", area:"inglés", contenido:"Interpreta adecuadamente textos escritos", indicador:"Enunciado con el primer condicional.", nivel:2 },
+  { materia:"Inglés IV", area:"inglés", contenido:"Interpreta adecuadamente textos escritos", indicador:"Enunciado con el adverbio already.", nivel:2 },
+  { materia:"Inglés IV", area:"inglés", contenido:"Interpreta adecuadamente textos escritos", indicador:"Enunciado con el adverbio just.", nivel:2 },
+  { materia:"Inglés IV", area:"inglés", contenido:"Interpreta adecuadamente textos escritos", indicador:"Enunciado con el adverbio just.", nivel:2 },
+
+  // INGLÉS VI
+  { materia:"Inglés VI", area:"inglés", contenido:"Comprende textos orales sobre temas cotidianos", indicador:"Enunciado en present perfect.", nivel:2 },
+  { materia:"Inglés VI", area:"inglés", contenido:"Comprende textos orales sobre temas cotidianos", indicador:"Enunciado en tiempo pasado y pasado progresivo.", nivel:2 },
+  { materia:"Inglés VI", area:"inglés", contenido:"Comprende textos orales sobre temas cotidianos", indicador:"Enunciado en tiempo pasado afirmativa con used to.", nivel:2 },
+  { materia:"Inglés VI", area:"inglés", contenido:"Comprende textos orales sobre temas cotidianos", indicador:"Enunciado en tiempo pasado negativa con used to.", nivel:2 },
+  { materia:"Inglés VI", area:"inglés", contenido:"Comprende textos orales sobre temas cotidianos", indicador:"Enunciado en tiempo pasado y pasado perfecto.", nivel:2 },
+  { materia:"Inglés VI", area:"inglés", contenido:"Participa en conversaciones fluidas", indicador:"Enunciado en tiempo pasado y pasado perfecto.", nivel:2 },
+  { materia:"Inglés VI", area:"inglés", contenido:"Participa en conversaciones fluidas", indicador:"Enunciado en tiempo pasado y pasado perfecto.", nivel:2 },
+  { materia:"Inglés VI", area:"inglés", contenido:"Participa en conversaciones fluidas", indicador:"Enunciado en tiempo pasado y pasado perfecto.", nivel:2 },
+  { materia:"Inglés VI", area:"inglés", contenido:"Participa en conversaciones fluidas", indicador:"Enunciado con used to para hábitos.", nivel:2 },
+  { materia:"Inglés VI", area:"inglés", contenido:"Participa en conversaciones fluidas", indicador:"Enunciado con used to sobre acostumbrarse.", nivel:2 },
+  { materia:"Inglés VI", area:"inglés", contenido:"Interpreta y analiza textos", indicador:"Enunciado con verbos compuestos.", nivel:2 },
+  { materia:"Inglés VI", area:"inglés", contenido:"Interpreta y analiza textos", indicador:"Enunciado con verbos compuestos.", nivel:2 },
+  { materia:"Inglés VI", area:"inglés", contenido:"Interpreta y analiza textos", indicador:"Enunciado con verbos compuestos.", nivel:2 },
+  { materia:"Inglés VI", area:"inglés", contenido:"Interpreta y analiza textos", indicador:"Enunciado con verbos compuestos.", nivel:2 },
+  { materia:"Inglés VI", area:"inglés", contenido:"Interpreta y analiza textos", indicador:"Revisión de estructura de enunciado.", nivel:2 },
+
+  // CIENCIAS NATURALES, EXPERIMENTALES Y TECNOLOGÍA II (bloque 1)
+  { materia:"Ciencias Naturales, Experimentales y Tecnología II", area:"CIENCIAS NATURALES", contenido:"1. Comprende que la energía puede transformarse", indicador:"Comprensión", nivel:2 },
+  { materia:"Ciencias Naturales, Experimentales y Tecnología II", area:"CIENCIAS NATURALES", contenido:"2. Analiza el cambio de posición de un cuerpo", indicador:"Aplicación", nivel:3 },
+  { materia:"Ciencias Naturales, Experimentales y Tecnología II", area:"CIENCIAS NATURALES", contenido:"3. Analiza el intercambio de calor", indicador:"Conocimiento", nivel:1 },
+  { materia:"Ciencias Naturales, Experimentales y Tecnología II", area:"CIENCIAS NATURALES", contenido:"4. Analiza la interacción entre energía y materia", indicador:"Comprensión", nivel:2 },
+  { materia:"Ciencias Naturales, Experimentales y Tecnología II", area:"CIENCIAS NATURALES", contenido:"5. Analiza el vínculo entre trabajo mecánico y calor", indicador:"Aplicación", nivel:3 },
+  { materia:"Ciencias Naturales, Experimentales y Tecnología II", area:"CIENCIAS NATURALES", contenido:"6. Analiza producción de calor y propiedades de gas ideal", indicador:"Conocimiento", nivel:1 },
+  { materia:"Ciencias Naturales, Experimentales y Tecnología II", area:"CIENCIAS NATURALES", contenido:"7. Analiza aplicaciones de la primera ley", indicador:"Comprensión", nivel:2 },
+  { materia:"Ciencias Naturales, Experimentales y Tecnología II", area:"CIENCIAS NATURALES", contenido:"8. Construye explicaciones sobre fenómenos naturales", indicador:"Aplicación", nivel:3 },
+  { materia:"Ciencias Naturales, Experimentales y Tecnología II", area:"CIENCIAS NATURALES", contenido:"1. Comprende que la energía puede transformarse", indicador:"Conocimiento", nivel:1 },
+  { materia:"Ciencias Naturales, Experimentales y Tecnología II", area:"CIENCIAS NATURALES", contenido:"2. Analiza el cambio de posición de un cuerpo", indicador:"Comprensión", nivel:2 },
+  { materia:"Ciencias Naturales, Experimentales y Tecnología II", area:"CIENCIAS NATURALES", contenido:"3. Analiza el intercambio de calor", indicador:"Aplicación", nivel:3 },
+  { materia:"Ciencias Naturales, Experimentales y Tecnología II", area:"CIENCIAS NATURALES", contenido:"4. Analiza la interacción entre energía y materia", indicador:"Conocimiento", nivel:1 },
+  { materia:"Ciencias Naturales, Experimentales y Tecnología II", area:"CIENCIAS NATURALES", contenido:"5. Analiza el vínculo entre trabajo mecánico y calor", indicador:"Comprensión", nivel:2 },
+  { materia:"Ciencias Naturales, Experimentales y Tecnología II", area:"CIENCIAS NATURALES", contenido:"6. Analiza producción de calor y propiedades de gas ideal", indicador:"Aplicación", nivel:3 },
+  { materia:"Ciencias Naturales, Experimentales y Tecnología II", area:"CIENCIAS NATURALES", contenido:"7. Analiza aplicaciones de la primera ley", indicador:"Conocimiento", nivel:1 },
+
+  // REACCIONES QUÍMICAS
+  { materia:"Reacciones Químicas: Conservación de la Materia", area:"CIENCIAS NATURALES", contenido:"P1. Las sustancias reaccionan químicamente", indicador:"Recordar", nivel:1 },
+  { materia:"Reacciones Químicas: Conservación de la Materia", area:"CIENCIAS NATURALES", contenido:"P2. Algunas reacciones liberan energía, otras absorben", indicador:"Comprender", nivel:2 },
+  { materia:"Reacciones Químicas: Conservación de la Materia", area:"CIENCIAS NATURALES", contenido:"P3. Cada átomo tiene una subestructura con cargas eléctricas", indicador:"Recordar", nivel:1 },
+  { materia:"Reacciones Químicas: Conservación de la Materia", area:"CIENCIAS NATURALES", contenido:"P4. La tabla periódica ordena los elementos", indicador:"Comprender", nivel:2 },
+  { materia:"Reacciones Químicas: Conservación de la Materia", area:"CIENCIAS NATURALES", contenido:"P5. Ejemplos de propiedades predecibles", indicador:"Aplicar", nivel:3 },
+  { materia:"Reacciones Químicas: Conservación de la Materia", area:"CIENCIAS NATURALES", contenido:"P6. Atracción y repulsión entre cargas eléctricas", indicador:"Recordar", nivel:1 },
+  { materia:"Reacciones Químicas: Conservación de la Materia", area:"CIENCIAS NATURALES", contenido:"P7. Los átomos se conservan, puede usarse para describir y predecir reacciones", indicador:"Comprender", nivel:2 },
+  { materia:"Reacciones Químicas: Conservación de la Materia", area:"CIENCIAS NATURALES", contenido:"P8. Una molécula estable tiene menos energía", indicador:"Recordar", nivel:1 },
+  { materia:"Reacciones Químicas: Conservación de la Materia", area:"CIENCIAS NATURALES", contenido:"P9. Relaciones proporcionales entre masas, uso del mol", indicador:"Aplicar", nivel:3 },
+  { materia:"Reacciones Químicas: Conservación de la Materia", area:"CIENCIAS NATURALES", contenido:"P10. Equilibrio dinámico en reacciones reversibles", indicador:"Comprender", nivel:2 },
+  { materia:"Reacciones Químicas: Conservación de la Materia", area:"CIENCIAS NATURALES", contenido:"P11. Procesos químicos, velocidades, energía de enlace", indicador:"Recordar", nivel:1 },
+  { materia:"Reacciones Químicas: Conservación de la Materia", area:"CIENCIAS NATURALES", contenido:"P12. Si un sistema en equilibrio es perturbado", indicador:"Aplicar", nivel:3 },
+  { materia:"Reacciones Químicas: Conservación de la Materia", area:"CIENCIAS NATURALES", contenido:"P13. Procesos nucleares (fisión, fusión, desintegración)", indicador:"Recordar", nivel:1 },
+  { materia:"Reacciones Químicas: Conservación de la Materia", area:"CIENCIAS NATURALES", contenido:"P7 (repetido). Los átomos se conservan", indicador:"Comprender", nivel:2 },
+  { materia:"Reacciones Químicas: Conservación de la Materia", area:"CIENCIAS NATURALES", contenido:"P9 (repetido). Relaciones proporcionales entre masas", indicador:"Aplicar", nivel:3 },
+
+  // ORGANISMOS: ESTRUCTURAS Y PROCESOS
+  { materia:"Organismos: Estructuras y Procesos", area:"CIENCIAS NATURALES", contenido:"P1", indicador:"Análisis", nivel:3 },
+  { materia:"Organismos: Estructuras y Procesos", area:"CIENCIAS NATURALES", contenido:"P2", indicador:"Comprensión", nivel:2 },
+  { materia:"Organismos: Estructuras y Procesos", area:"CIENCIAS NATURALES", contenido:"P3", indicador:"Análisis", nivel:3 },
+  { materia:"Organismos: Estructuras y Procesos", area:"CIENCIAS NATURALES", contenido:"P4", indicador:"Análisis", nivel:3 },
+  { materia:"Organismos: Estructuras y Procesos", area:"CIENCIAS NATURALES", contenido:"P5", indicador:"Comprensión", nivel:2 },
+  { materia:"Organismos: Estructuras y Procesos", area:"CIENCIAS NATURALES", contenido:"P6", indicador:"Análisis", nivel:3 },
+  { materia:"Organismos: Estructuras y Procesos", area:"CIENCIAS NATURALES", contenido:"P7", indicador:"Análisis", nivel:3 },
+  { materia:"Organismos: Estructuras y Procesos", area:"CIENCIAS NATURALES", contenido:"P8", indicador:"Comprensión", nivel:2 },
+  { materia:"Organismos: Estructuras y Procesos", area:"CIENCIAS NATURALES", contenido:"P9", indicador:"Comprensión", nivel:2 },
+  { materia:"Organismos: Estructuras y Procesos", area:"CIENCIAS NATURALES", contenido:"P10", indicador:"Análisis", nivel:3 },
+  { materia:"Organismos: Estructuras y Procesos", area:"CIENCIAS NATURALES", contenido:"P11", indicador:"Comprensión", nivel:2 },
+  { materia:"Organismos: Estructuras y Procesos", area:"CIENCIAS NATURALES", contenido:"P12", indicador:"Comprensión", nivel:2 },
+  { materia:"Organismos: Estructuras y Procesos", area:"CIENCIAS NATURALES", contenido:"P13", indicador:"Comprensión", nivel:2 },
+  { materia:"Organismos: Estructuras y Procesos", area:"CIENCIAS NATURALES", contenido:"P14", indicador:"Comprensión", nivel:2 },
+  { materia:"Organismos: Estructuras y Procesos", area:"CIENCIAS NATURALES", contenido:"P15", indicador:"Comprensión", nivel:2 },
+
+  // ORGANIZACIÓN DE FLUJO DE MATERIA Y ENERGÍA EN LOS ORGANISMOS II
+  { materia:"Organización de Flujo de Materia y Energía en los Organismos II", area:"CIENCIAS NATURALES", contenido:"P1", indicador:"Comprensión", nivel:2 },
+  { materia:"Organización de Flujo de Materia y Energía en los Organismos II", area:"CIENCIAS NATURALES", contenido:"P2", indicador:"Comprensión", nivel:2 },
+  { materia:"Organización de Flujo de Materia y Energía en los Organismos II", area:"CIENCIAS NATURALES", contenido:"P2 (repetido)", indicador:"Comprensión", nivel:2 },
+  { materia:"Organización de Flujo de Materia y Energía en los Organismos II", area:"CIENCIAS NATURALES", contenido:"P3", indicador:"Análisis", nivel:3 },
+  { materia:"Organización de Flujo de Materia y Energía en los Organismos II", area:"CIENCIAS NATURALES", contenido:"P3 (repetido)", indicador:"Análisis", nivel:3 },
+  { materia:"Organización de Flujo de Materia y Energía en los Organismos II", area:"CIENCIAS NATURALES", contenido:"P4", indicador:"Comprensión", nivel:2 },
+  { materia:"Organización de Flujo de Materia y Energía en los Organismos II", area:"CIENCIAS NATURALES", contenido:"P4 (repetido)", indicador:"Comprensión", nivel:2 },
+  { materia:"Organización de Flujo de Materia y Energía en los Organismos II", area:"CIENCIAS NATURALES", contenido:"P5", indicador:"Análisis", nivel:3 },
+  { materia:"Organización de Flujo de Materia y Energía en los Organismos II", area:"CIENCIAS NATURALES", contenido:"P5", indicador:"Comprensión", nivel:2 },
+  { materia:"Organización de Flujo de Materia y Energía en los Organismos II", area:"CIENCIAS NATURALES", contenido:"P6", indicador:"Análisis", nivel:3 },
+  { materia:"Organización de Flujo de Materia y Energía en los Organismos II", area:"CIENCIAS NATURALES", contenido:"P6", indicador:"Comprensión", nivel:2 },
+  { materia:"Organización de Flujo de Materia y Energía en los Organismos II", area:"CIENCIAS NATURALES", contenido:"P7", indicador:"Análisis", nivel:3 },
+  { materia:"Organización de Flujo de Materia y Energía en los Organismos II", area:"CIENCIAS NATURALES", contenido:"P7", indicador:"Comprensión", nivel:2 },
+  { materia:"Organización de Flujo de Materia y Energía en los Organismos II", area:"CIENCIAS NATURALES", contenido:"P8", indicador:"Comprensión", nivel:2 },
+  { materia:"Organización de Flujo de Materia y Energía en los Organismos II", area:"CIENCIAS NATURALES", contenido:"P9", indicador:"Análisis", nivel:3 },
+
+  // ESPACIO Y SOCIEDAD
+  { materia:"Espacio y Sociedad", area:"CIENCIAS NATURALES", contenido:"P1", indicador:"Recordar", nivel:1 },
+  { materia:"Espacio y Sociedad", area:"CIENCIAS NATURALES", contenido:"P1 (repetido)", indicador:"Recordar", nivel:1 },
+  { materia:"Espacio y Sociedad", area:"CIENCIAS NATURALES", contenido:"P1 (repetido)", indicador:"Recordar", nivel:1 },
+  { materia:"Espacio y Sociedad", area:"CIENCIAS NATURALES", contenido:"P3", indicador:"Recordar", nivel:1 },
+  { materia:"Espacio y Sociedad", area:"CIENCIAS NATURALES", contenido:"P7", indicador:"Recordar", nivel:1 },
+  { materia:"Espacio y Sociedad", area:"CIENCIAS NATURALES", contenido:"P4", indicador:"Comprender", nivel:2 },
+  { materia:"Espacio y Sociedad", area:"CIENCIAS NATURALES", contenido:"P10", indicador:"Comprender", nivel:2 },
+  { materia:"Espacio y Sociedad", area:"CIENCIAS NATURALES", contenido:"P6", indicador:"Comprender", nivel:2 },
+  { materia:"Espacio y Sociedad", area:"CIENCIAS NATURALES", contenido:"P4 (repetido)", indicador:"Comprender", nivel:2 },
+  { materia:"Espacio y Sociedad", area:"CIENCIAS NATURALES", contenido:"P8", indicador:"Comprender", nivel:2 },
+  { materia:"Espacio y Sociedad", area:"CIENCIAS NATURALES", contenido:"P10", indicador:"Aplicar", nivel:3 },
+  { materia:"Espacio y Sociedad", area:"CIENCIAS NATURALES", contenido:"P9", indicador:"Aplicar", nivel:3 },
+  { materia:"Espacio y Sociedad", area:"CIENCIAS NATURALES", contenido:"P8", indicador:"Aplicar", nivel:3 },
+  { materia:"Espacio y Sociedad", area:"CIENCIAS NATURALES", contenido:"P9 (repetido)", indicador:"Aplicar", nivel:3 },
+  { materia:"Espacio y Sociedad", area:"CIENCIAS NATURALES", contenido:"P9 (repetido)", indicador:"Aplicar", nivel:3 },
+
+  // TEMAS SELECTOS DE BIOLOGÍA
+  { materia:"Temas Selectos de Biología", area:"CIENCIAS NATURALES", contenido:"P1", indicador:"Recordar", nivel:1 },
+  { materia:"Temas Selectos de Biología", area:"CIENCIAS NATURALES", contenido:"P2", indicador:"Comprender", nivel:2 },
+  { materia:"Temas Selectos de Biología", area:"CIENCIAS NATURALES", contenido:"P5", indicador:"Recordar", nivel:1 },
+  { materia:"Temas Selectos de Biología", area:"CIENCIAS NATURALES", contenido:"P1 (repetido)", indicador:"Recordar", nivel:1 },
+  { materia:"Temas Selectos de Biología", area:"CIENCIAS NATURALES", contenido:"P3", indicador:"Comprender", nivel:2 },
+  { materia:"Temas Selectos de Biología", area:"CIENCIAS NATURALES", contenido:"P3 (repetido)", indicador:"Recordar", nivel:1 },
+  { materia:"Temas Selectos de Biología", area:"CIENCIAS NATURALES", contenido:"P8", indicador:"Aplicar", nivel:3 },
+  { materia:"Temas Selectos de Biología", area:"CIENCIAS NATURALES", contenido:"P7", indicador:"Recordar", nivel:1 },
+  { materia:"Temas Selectos de Biología", area:"CIENCIAS NATURALES", contenido:"P7 (repetido)", indicador:"Comprender", nivel:2 },
+  { materia:"Temas Selectos de Biología", area:"CIENCIAS NATURALES", contenido:"P4", indicador:"Aplicar", nivel:3 },
+  { materia:"Temas Selectos de Biología", area:"CIENCIAS NATURALES", contenido:"P7 (repetido)", indicador:"Comprender", nivel:2 },
+  { materia:"Temas Selectos de Biología", area:"CIENCIAS NATURALES", contenido:"P6", indicador:"Aplicar", nivel:3 },
+  { materia:"Temas Selectos de Biología", area:"CIENCIAS NATURALES", contenido:"P6 (repetido)", indicador:"Comprender", nivel:2 },
+  { materia:"Temas Selectos de Biología", area:"CIENCIAS NATURALES", contenido:"P7 (repetido)", indicador:"Aplicar", nivel:3 },
+  { materia:"Temas Selectos de Biología", area:"CIENCIAS NATURALES", contenido:"P8 (repetido)", indicador:"Recordar", nivel:1 },
+
+  // ANÁLISIS DE FENÓMENOS FÍSICOS II
+  { materia:"Análisis de Fenómenos Físicos II", area:"CIENCIAS NATURALES", contenido:"Progresión 1: Vibraciones y movimiento ondulatorio", indicador:"Recordar", nivel:1 },
+  { materia:"Análisis de Fenómenos Físicos II", area:"CIENCIAS NATURALES", contenido:"Progresión 2: Frecuencia, periodo, nodo, elongación, amplitud, velocidad, longitud de onda", indicador:"Comprender", nivel:2 },
+  { materia:"Análisis de Fenómenos Físicos II", area:"CIENCIAS NATURALES", contenido:"Progresión 3: El sonido como onda mecánica", indicador:"Aplicar", nivel:3 },
+  { materia:"Análisis de Fenómenos Físicos II", area:"CIENCIAS NATURALES", contenido:"Progresión 4: Reflexión y refracción de ondas mecánicas", indicador:"Recordar", nivel:1 },
+  { materia:"Análisis de Fenómenos Físicos II", area:"CIENCIAS NATURALES", contenido:"Progresión 5: Ondas electromagnéticas y espectro", indicador:"Comprender", nivel:2 },
+  { materia:"Análisis de Fenómenos Físicos II", area:"CIENCIAS NATURALES", contenido:"Progresión 6: Luz como radiación electromagnética", indicador:"Aplicar", nivel:3 },
+  { materia:"Análisis de Fenómenos Físicos II", area:"CIENCIAS NATURALES", contenido:"Progresión 7: Espejos y leyes de reflexión", indicador:"Recordar", nivel:1 },
+  { materia:"Análisis de Fenómenos Físicos II", area:"CIENCIAS NATURALES", contenido:"Progresión 8: Lentes y leyes de refracción", indicador:"Comprender", nivel:2 },
+  { materia:"Análisis de Fenómenos Físicos II", area:"CIENCIAS NATURALES", contenido:"Progresión 8 (aplicaciones tecnológicas)", indicador:"Recordar", nivel:1 },
+  { materia:"Análisis de Fenómenos Físicos II", area:"CIENCIAS NATURALES", contenido:"Progresión 1 (comprensión)", indicador:"Comprender", nivel:2 },
+  { materia:"Análisis de Fenómenos Físicos II", area:"CIENCIAS NATURALES", contenido:"Progresión 2 (aplicación)", indicador:"Aplicar", nivel:3 },
+  { materia:"Análisis de Fenómenos Físicos II", area:"CIENCIAS NATURALES", contenido:"Progresión 3 (comprensión)", indicador:"Comprender", nivel:2 },
+  { materia:"Análisis de Fenómenos Físicos II", area:"CIENCIAS NATURALES", contenido:"Progresión 4 (aplicación)", indicador:"Aplicar", nivel:3 },
+  { materia:"Análisis de Fenómenos Físicos II", area:"CIENCIAS NATURALES", contenido:"Progresión 5 (conocimiento)", indicador:"Recordar", nivel:1 },
+  { materia:"Análisis de Fenómenos Físicos II", area:"CIENCIAS NATURALES", contenido:"Progresión 5 (comprensión)", indicador:"Comprender", nivel:2 },
+
+  // SALUD INTEGRAL II
+  { materia:"Salud Integral II", area:"CIENCIAS NATURALES", contenido:"Progresión 1: Prácticas de higiene colectiva", indicador:"Recordar", nivel:1 },
+  { materia:"Salud Integral II", area:"CIENCIAS NATURALES", contenido:"Progresión 2: Derechos a la salud y programas", indicador:"Comprender", nivel:2 },
+  { materia:"Salud Integral II", area:"CIENCIAS NATURALES", contenido:"Progresión 3: Estudios epidemiológicos", indicador:"Aplicar", nivel:3 },
+  { materia:"Salud Integral II", area:"CIENCIAS NATURALES", contenido:"Progresión 4: Alimentación, obesidad, desnutrición, TCA", indicador:"Recordar", nivel:1 },
+  { materia:"Salud Integral II", area:"CIENCIAS NATURALES", contenido:"Progresión 5: Uso responsable de medicamentos", indicador:"Comprender", nivel:2 },
+  { materia:"Salud Integral II", area:"CIENCIAS NATURALES", contenido:"Progresión 6: Medicina alternativa", indicador:"Comprender", nivel:2 },
+  { materia:"Salud Integral II", area:"CIENCIAS NATURALES", contenido:"Progresión 7: Epidemiología, salud pública, avances tecnológicos", indicador:"Recordar", nivel:1 },
+  { materia:"Salud Integral II", area:"CIENCIAS NATURALES", contenido:"Progresión 1 (comprensión)", indicador:"Comprender", nivel:2 },
+  { materia:"Salud Integral II", area:"CIENCIAS NATURALES", contenido:"Progresión 2 (conocimiento)", indicador:"Recordar", nivel:1 },
+  { materia:"Salud Integral II", area:"CIENCIAS NATURALES", contenido:"Progresión 3 (aplicación)", indicador:"Aplicar", nivel:3 },
+  { materia:"Salud Integral II", area:"CIENCIAS NATURALES", contenido:"Progresión 4 (conocimiento)", indicador:"Recordar", nivel:1 },
+  { materia:"Salud Integral II", area:"CIENCIAS NATURALES", contenido:"Progresión 5 (comprensión)", indicador:"Comprender", nivel:2 },
+  { materia:"Salud Integral II", area:"CIENCIAS NATURALES", contenido:"Progresión 6 (aplicación)", indicador:"Aplicar", nivel:3 },
+  { materia:"Salud Integral II", area:"CIENCIAS NATURALES", contenido:"Progresión 7 (conocimiento)", indicador:"Recordar", nivel:1 },
+  { materia:"Salud Integral II", area:"CIENCIAS NATURALES", contenido:"Progresión 8 (comprensión)", indicador:"Comprender", nivel:2 },
+
+  // PENSAMIENTO FILOSÓFICO Y HUMANIDADES II
+  { materia:"Pensamiento Filosófico y Humanidades II", area:"Humanidades", contenido:"Ontología", indicador:"Identifica el concepto de Ontología", nivel:1 },
+  { materia:"Pensamiento Filosófico y Humanidades II", area:"Humanidades", contenido:"Metafísica", indicador:"Reconoce el objeto de estudio", nivel:1 },
+  { materia:"Pensamiento Filosófico y Humanidades II", area:"Humanidades", contenido:"Ética y Moral", indicador:"Identifica diferencia entre ética y moral", nivel:1 },
+  { materia:"Pensamiento Filosófico y Humanidades II", area:"Humanidades", contenido:"Bioética", indicador:"Identifica definición", nivel:1 },
+  { materia:"Pensamiento Filosófico y Humanidades II", area:"Humanidades", contenido:"Desigualdad de género", indicador:"Identifica concepto", nivel:1 },
+  { materia:"Pensamiento Filosófico y Humanidades II", area:"Humanidades", contenido:"Realidad vs Apariencia", indicador:"Explica diferencia", nivel:2 },
+  { materia:"Pensamiento Filosófico y Humanidades II", area:"Humanidades", contenido:"Justicia", indicador:"Explica concepto en contexto social", nivel:2 },
+  { materia:"Pensamiento Filosófico y Humanidades II", area:"Humanidades", contenido:"Inteligencia artificial", indicador:"Explica implicación ética", nivel:2 },
+  { materia:"Pensamiento Filosófico y Humanidades II", area:"Humanidades", contenido:"Filosofía de la animalidad", indicador:"Explica postura ética", nivel:2 },
+  { materia:"Pensamiento Filosófico y Humanidades II", area:"Humanidades", contenido:"Feminismos", indicador:"Explica perspectiva filosófica", nivel:2 },
+  { materia:"Pensamiento Filosófico y Humanidades II", area:"Humanidades", contenido:"Problema del Ser", indicador:"Analiza situación", nivel:3 },
+  { materia:"Pensamiento Filosófico y Humanidades II", area:"Humanidades", contenido:"Dilema Moral", indicador:"Analiza dilema", nivel:3 },
+  { materia:"Pensamiento Filosófico y Humanidades II", area:"Humanidades", contenido:"Problema Social", indicador:"Evalúa problemática", nivel:3 },
+  { materia:"Pensamiento Filosófico y Humanidades II", area:"Humanidades", contenido:"Desigualdad estructural", indicador:"Integra ética y justicia", nivel:3 },
+  { materia:"Pensamiento Filosófico y Humanidades II", area:"Humanidades", contenido:"Transformación social", indicador:"Propone acción", nivel:3 },
+
+  // CONCIENCIA HISTÓRICA I
+  { materia:"Conciencia Histórica I", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Concepto de conciencia histórica", indicador:"Recordar", nivel:1 },
+  { materia:"Conciencia Histórica I", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Historia vs conciencia histórica", indicador:"Comprender", nivel:2 },
+  { materia:"Conciencia Histórica I", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Transformaciones históricas", indicador:"Recordar", nivel:1 },
+  { materia:"Conciencia Histórica I", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Causas y factores históricos", indicador:"Comprender", nivel:2 },
+  { materia:"Conciencia Histórica I", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Mesoamérica, Aridoamérica, Oasisamérica", indicador:"Recordar", nivel:1 },
+  { materia:"Conciencia Histórica I", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Herencia cultural", indicador:"Comprender", nivel:2 },
+  { materia:"Conciencia Histórica I", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Formación del mundo moderno", indicador:"Comprender", nivel:2 },
+  { materia:"Conciencia Histórica I", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Conquista de América", indicador:"Aplicar", nivel:3 },
+  { materia:"Conciencia Histórica I", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Conquista de Mesoamérica", indicador:"Recordar", nivel:1 },
+  { materia:"Conciencia Histórica I", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Perspectivas históricas", indicador:"Comprender", nivel:2 },
+  { materia:"Conciencia Histórica I", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Resistencia indígena", indicador:"Comprender", nivel:2 },
+  { materia:"Conciencia Histórica I", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Sociedad novohispana", indicador:"Comprender", nivel:2 },
+  { materia:"Conciencia Histórica I", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Iglesia en Nueva España", indicador:"Comprender", nivel:2 },
+  { materia:"Conciencia Histórica I", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Economía novohispana", indicador:"Aplicar", nivel:3 },
+  { materia:"Conciencia Histórica I", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Patrimonio histórico", indicador:"Aplicar", nivel:3 },
+
+  // CONCIENCIA HISTÓRICA III
+  { materia:"Conciencia Histórica III", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Crisis de 1929", indicador:"Comprender", nivel:2 },
+  { materia:"Conciencia Histórica III", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Totalitarismos y Segunda Guerra Mundial", indicador:"Comprender", nivel:2 },
+  { materia:"Conciencia Histórica III", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Guerra Fría", indicador:"Recordar", nivel:1 },
+  { materia:"Conciencia Histórica III", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Socialismo vs capitalismo", indicador:"Comprender", nivel:2 },
+  { materia:"Conciencia Histórica III", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Presidencialismo mexicano", indicador:"Recordar", nivel:1 },
+  { materia:"Conciencia Histórica III", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Autoritarismo en México", indicador:"Comprender", nivel:2 },
+  { materia:"Conciencia Histórica III", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Desarrollo estabilizador", indicador:"Comprender", nivel:2 },
+  { materia:"Conciencia Histórica III", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Historia familiar y comunidad", indicador:"Aplicar", nivel:3 },
+  { materia:"Conciencia Histórica III", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Crisis económica y apertura", indicador:"Recordar", nivel:1 },
+  { materia:"Conciencia Histórica III", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Neoliberalismo", indicador:"Comprender", nivel:2 },
+  { materia:"Conciencia Histórica III", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Globalización", indicador:"Comprender", nivel:2 },
+  { materia:"Conciencia Histórica III", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Desarrollo tecnológico", indicador:"Aplicar", nivel:3 },
+  { materia:"Conciencia Histórica III", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Democracia en México", indicador:"Aplicar", nivel:3 },
+  { materia:"Conciencia Histórica III", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Medios de comunicación", indicador:"Comprender", nivel:2 },
+  { materia:"Conciencia Histórica III", area:"Recurso Sociocognitivo de Conciencia Histórica", contenido:"Identidad del estudiante actual", indicador:"Comprender", nivel:2 },
+
+  // PSICOLOGÍA II
+  { materia:"Psicología II", area:"Óptativa de Humanidades", contenido:"Concepto de desarrollo humano", indicador:"Recordar", nivel:1 },
+  { materia:"Psicología II", area:"Óptativa de Humanidades", contenido:"Factores del desarrollo", indicador:"Comprender", nivel:2 },
+  { materia:"Psicología II", area:"Óptativa de Humanidades", contenido:"Adolescencia", indicador:"Recordar", nivel:1 },
+  { materia:"Psicología II", area:"Óptativa de Humanidades", contenido:"Identidad", indicador:"Comprender", nivel:2 },
+  { materia:"Psicología II", area:"Óptativa de Humanidades", contenido:"Procesos cognitivos", indicador:"Recordar", nivel:1 },
+  { materia:"Psicología II", area:"Óptativa de Humanidades", contenido:"Aprendizaje", indicador:"Comprender", nivel:2 },
+  { materia:"Psicología II", area:"Óptativa de Humanidades", contenido:"Emociones", indicador:"Comprender", nivel:2 },
+  { materia:"Psicología II", area:"Óptativa de Humanidades", contenido:"Regulación emocional", indicador:"Aplicar", nivel:3 },
+  { materia:"Psicología II", area:"Óptativa de Humanidades", contenido:"Personalidad", indicador:"Recordar", nivel:1 },
+  { materia:"Psicología II", area:"Óptativa de Humanidades", contenido:"Teorías de personalidad", indicador:"Comprender", nivel:2 },
+  { materia:"Psicología II", area:"Óptativa de Humanidades", contenido:"Conducta social", indicador:"Comprender", nivel:2 },
+  { materia:"Psicología II", area:"Óptativa de Humanidades", contenido:"Familia y contexto", indicador:"Comprender", nivel:2 },
+  { materia:"Psicología II", area:"Óptativa de Humanidades", contenido:"Toma de decisiones", indicador:"Aplicar", nivel:3 },
+  { materia:"Psicología II", area:"Óptativa de Humanidades", contenido:"Salud mental", indicador:"Comprender", nivel:2 },
+  { materia:"Psicología II", area:"Óptativa de Humanidades", contenido:"Proyecto de vida", indicador:"Aplicar", nivel:3 },
+
+  // LENGUA Y COMUNICACIÓN II
+  { materia:"Lengua y Comunicación II", area:"Lengua y Comunicación", contenido:"Define narración de situaciones vividas", indicador:"Recordar", nivel:1 },
+  { materia:"Lengua y Comunicación II", area:"Lengua y Comunicación", contenido:"Interpreta ideas principales de narración personal", indicador:"Comprender", nivel:2 },
+  { materia:"Lengua y Comunicación II", area:"Lengua y Comunicación", contenido:"Identifica sentido comunicativo de narración", indicador:"Recordar", nivel:1 },
+  { materia:"Lengua y Comunicación II", area:"Lengua y Comunicación", contenido:"Reconoce características de narrativas populares", indicador:"Recordar", nivel:1 },
+  { materia:"Lengua y Comunicación II", area:"Lengua y Comunicación", contenido:"Reconoce pasos para reescritura de narración breve", indicador:"Recordar", nivel:1 },
+  { materia:"Lengua y Comunicación II", area:"Lengua y Comunicación", contenido:"Identifica tipos de personajes", indicador:"Recordar", nivel:1 },
+  { materia:"Lengua y Comunicación II", area:"Lengua y Comunicación", contenido:"Distingue tipo de personaje según importancia", indicador:"Comprender", nivel:2 },
+  { materia:"Lengua y Comunicación II", area:"Lengua y Comunicación", contenido:"Reconoce ideas secundarias", indicador:"Recordar", nivel:1 },
+  { materia:"Lengua y Comunicación II", area:"Lengua y Comunicación", contenido:"Identifica rasgos de tonos narrativos", indicador:"Recordar", nivel:1 },
+  { materia:"Lengua y Comunicación II", area:"Lengua y Comunicación", contenido:"Relaciona recursos lingüísticos con tono narrativo", indicador:"Comprender", nivel:2 },
+  { materia:"Lengua y Comunicación II", area:"Lengua y Comunicación", contenido:"Reconoce intercambio de experiencias como procedimiento", indicador:"Comprender", nivel:2 },
+  { materia:"Lengua y Comunicación II", area:"Lengua y Comunicación", contenido:"Selecciona ajustes para mejorar texto narrativo colaborativo", indicador:"Comprender", nivel:2 },
+  { materia:"Lengua y Comunicación II", area:"Lengua y Comunicación", contenido:"Identifica elementos de un podcast", indicador:"Recordar", nivel:1 },
+  { materia:"Lengua y Comunicación II", area:"Lengua y Comunicación", contenido:"Identifica etapas para producción de podcast", indicador:"Recordar", nivel:1 },
+  { materia:"Lengua y Comunicación II", area:"Lengua y Comunicación", contenido:"Relaciona elementos extralingüísticos con intención comunicativa", indicador:"Comprender", nivel:2 },
+
+  // PENSAMIENTO LITERARIO
+  { materia:"Pensamiento Literario", area:"Lengua y Comunicación", contenido:"Define qué es literatura", indicador:"Recordar", nivel:1 },
+  { materia:"Pensamiento Literario", area:"Lengua y Comunicación", contenido:"Explica marcas de literariedad", indicador:"Recordar", nivel:1 },
+  { materia:"Pensamiento Literario", area:"Lengua y Comunicación", contenido:"Analiza contexto de producción de texto literario", indicador:"Comprender", nivel:2 },
+  { materia:"Pensamiento Literario", area:"Lengua y Comunicación", contenido:"Reflexiona sobre contexto de recepción", indicador:"Aplicar", nivel:3 },
+  { materia:"Pensamiento Literario", area:"Lengua y Comunicación", contenido:"Reconoce características del género narrativo", indicador:"Recordar", nivel:1 },
+  { materia:"Pensamiento Literario", area:"Lengua y Comunicación", contenido:"Analiza género poético (sentimientos)", indicador:"Comprender", nivel:2 },
+  { materia:"Pensamiento Literario", area:"Lengua y Comunicación", contenido:"Identifica rasgos del género dramático", indicador:"Comprender", nivel:2 },
+  { materia:"Pensamiento Literario", area:"Lengua y Comunicación", contenido:"Comprende características del género dramático", indicador:"Aplicar", nivel:3 },
+  { materia:"Pensamiento Literario", area:"Lengua y Comunicación", contenido:"Identifica características de géneros literarios", indicador:"Recordar", nivel:1 },
+  { materia:"Pensamiento Literario", area:"Lengua y Comunicación", contenido:"Identifica representación social y cultural en literatura", indicador:"Aplicar", nivel:3 },
+  { materia:"Pensamiento Literario", area:"Lengua y Comunicación", contenido:"Reconoce características internas de textos literarios", indicador:"Recordar", nivel:1 },
+  { materia:"Pensamiento Literario", area:"Lengua y Comunicación", contenido:"Justifica propuesta de creación literaria", indicador:"Aplicar", nivel:3 },
+  { materia:"Pensamiento Literario", area:"Lengua y Comunicación", contenido:"Explica estrategias de socialización literaria", indicador:"Comprender", nivel:2 },
+  { materia:"Pensamiento Literario", area:"Lengua y Comunicación", contenido:"Argumenta motivaciones personales y sociales", indicador:"Comprender", nivel:2 },
+  { materia:"Pensamiento Literario", area:"Lengua y Comunicación", contenido:"Argumenta motivaciones personales y sociales (aplicación)", indicador:"Aplicar", nivel:3 },
+
+  // COMUNICACIÓN Y SOCIEDAD II
+  { materia:"Comunicación y Sociedad II", area:"Lengua y Comunicación", contenido:"Distingue características de un discurso", indicador:"Comprender", nivel:2 },
+  { materia:"Comunicación y Sociedad II", area:"Lengua y Comunicación", contenido:"Distingue características de un discurso (2)", indicador:"Comprender", nivel:2 },
+  { materia:"Comunicación y Sociedad II", area:"Lengua y Comunicación", contenido:"Reconoce características de medios de comunicación", indicador:"Comprender", nivel:2 },
+  { materia:"Comunicación y Sociedad II", area:"Lengua y Comunicación", contenido:"Distingue presentación de contenidos en medios", indicador:"Comprender", nivel:2 },
+  { materia:"Comunicación y Sociedad II", area:"Lengua y Comunicación", contenido:"Identifica contenido de texto narrativo", indicador:"Comprender", nivel:2 },
+  { materia:"Comunicación y Sociedad II", area:"Lengua y Comunicación", contenido:"Distingue géneros periodísticos", indicador:"Comprender", nivel:2 },
+  { materia:"Comunicación y Sociedad II", area:"Lengua y Comunicación", contenido:"Reconoce origen del cine", indicador:"Comprender", nivel:2 },
+  { materia:"Comunicación y Sociedad II", area:"Lengua y Comunicación", contenido:"Analiza impacto de mensajes del cine", indicador:"Comprender", nivel:2 },
+  { materia:"Comunicación y Sociedad II", area:"Lengua y Comunicación", contenido:"Analiza impacto de mensajes del cine (2)", indicador:"Comprender", nivel:2 },
+  { materia:"Comunicación y Sociedad II", area:"Lengua y Comunicación", contenido:"Reconoce contenido de texto expositivo", indicador:"Comprender", nivel:2 },
+  { materia:"Comunicación y Sociedad II", area:"Lengua y Comunicación", contenido:"Reconoce características de la televisión", indicador:"Comprender", nivel:2 },
+  { materia:"Comunicación y Sociedad II", area:"Lengua y Comunicación", contenido:"Distingue formatos de medios emergentes", indicador:"Comprender", nivel:2 },
+  { materia:"Comunicación y Sociedad II", area:"Lengua y Comunicación", contenido:"Analiza contenido de texto argumentativo", indicador:"Aplicar", nivel:3 },
+  { materia:"Comunicación y Sociedad II", area:"Lengua y Comunicación", contenido:"Analiza contenido de texto argumentativo (2)", indicador:"Aplicar", nivel:3 },
+  { materia:"Comunicación y Sociedad II", area:"Lengua y Comunicación", contenido:"Analiza contenido de texto argumentativo (3)", indicador:"Aplicar", nivel:3 },
+
+  // CIENCIAS SOCIALES II
+  { materia:"Ciencias Sociales II", area:"Ciencias Sociales", contenido:"Bienestar social desde enfoque de derechos", indicador:"Recordar", nivel:1 },
+  { materia:"Ciencias Sociales II", area:"Ciencias Sociales", contenido:"Interpreta idea central del enfoque de derechos", indicador:"Comprender", nivel:2 },
+  { materia:"Ciencias Sociales II", area:"Ciencias Sociales", contenido:"Asocia dimensiones de desigualdad con necesidades vitales", indicador:"Comprender", nivel:2 },
+  { materia:"Ciencias Sociales II", area:"Ciencias Sociales", contenido:"Interpreta por qué insatisfacción de necesidades genera conflictos", indicador:"Comprender", nivel:2 },
+  { materia:"Ciencias Sociales II", area:"Ciencias Sociales", contenido:"Recuerda formas de organización social", indicador:"Recordar", nivel:1 },
+  { materia:"Ciencias Sociales II", area:"Ciencias Sociales", contenido:"Describe conceptos de organización social", indicador:"Recordar", nivel:1 },
+  { materia:"Ciencias Sociales II", area:"Ciencias Sociales", contenido:"Reconoce manifestaciones de discriminación", indicador:"Recordar", nivel:1 },
+  { materia:"Ciencias Sociales II", area:"Ciencias Sociales", contenido:"Aplica conocimientos sobre intercambios desiguales", indicador:"Aplicar", nivel:3 },
+  { materia:"Ciencias Sociales II", area:"Ciencias Sociales", contenido:"Identifica factores de producción", indicador:"Recordar", nivel:1 },
+  { materia:"Ciencias Sociales II", area:"Ciencias Sociales", contenido:"Completa conceptos de modos de producción", indicador:"Comprender", nivel:2 },
+  { materia:"Ciencias Sociales II", area:"Ciencias Sociales", contenido:"Interpreta hegemonía desde Gramsci", indicador:"Comprender", nivel:2 },
+  { materia:"Ciencias Sociales II", area:"Ciencias Sociales", contenido:"Comprende función de instituciones en modernidad", indicador:"Comprender", nivel:2 },
+  { materia:"Ciencias Sociales II", area:"Ciencias Sociales", contenido:"Interpreta consecuencias de crecimiento poblacional", indicador:"Comprender", nivel:2 },
+  { materia:"Ciencias Sociales II", area:"Ciencias Sociales", contenido:"Comprende concepto 'ecologismo de los pobres'", indicador:"Comprender", nivel:2 },
+  { materia:"Ciencias Sociales II", area:"Ciencias Sociales", contenido:"Predice consecuencias de desigualdad en acceso a educación", indicador:"Comprender", nivel:2 },
+
+  // CIENCIAS SOCIALES III
+  { materia:"Ciencias Sociales III", area:"Ciencias Sociales", contenido:"Identifica concepto de Estado de Bienestar", indicador:"Recordar", nivel:1 },
+  { materia:"Ciencias Sociales III", area:"Ciencias Sociales", contenido:"Completa diálogo sobre juventud como agente transformador", indicador:"Aplicar", nivel:3 },
+  { materia:"Ciencias Sociales III", area:"Ciencias Sociales", contenido:"Identifica evento más devastador del siglo XX", indicador:"Recordar", nivel:1 },
+  { materia:"Ciencias Sociales III", area:"Ciencias Sociales", contenido:"Comprende porcentaje de pobreza extrema en México", indicador:"Comprender", nivel:2 },
+  { materia:"Ciencias Sociales III", area:"Ciencias Sociales", contenido:"Explica organismo fundado en 1945 para paz mundial", indicador:"Recordar", nivel:1 },
+  { materia:"Ciencias Sociales III", area:"Ciencias Sociales", contenido:"Selecciona organismos internacionales relacionados con México", indicador:"Comprender", nivel:2 },
+  { materia:"Ciencias Sociales III", area:"Ciencias Sociales", contenido:"Describe función principal de la OTAN", indicador:"Recordar", nivel:1 },
+  { materia:"Ciencias Sociales III", area:"Ciencias Sociales", contenido:"Relaciona objetivos de movimientos antisistemas", indicador:"Aplicar", nivel:3 },
+  { materia:"Ciencias Sociales III", area:"Ciencias Sociales", contenido:"Identifica concepto de poderes fácticos", indicador:"Recordar", nivel:1 },
+  { materia:"Ciencias Sociales III", area:"Ciencias Sociales", contenido:"Relaciona conceptos de migración", indicador:"Comprender", nivel:2 },
+  { materia:"Ciencias Sociales III", area:"Ciencias Sociales", contenido:"Reconoce significado de DESCA", indicador:"Recordar", nivel:1 },
+  { materia:"Ciencias Sociales III", area:"Ciencias Sociales", contenido:"Analiza cambios y tendencias", indicador:"Recordar", nivel:1 },
+  { materia:"Ciencias Sociales III", area:"Ciencias Sociales", contenido:"Reconoce por qué distribución poblacional no es equitativa", indicador:"Recordar", nivel:1 },
+  { materia:"Ciencias Sociales III", area:"Ciencias Sociales", contenido:"Recuerda consecuencias del cambio climático", indicador:"Recordar", nivel:1 },
+  { materia:"Ciencias Sociales III", area:"Ciencias Sociales", contenido:"Reconoce concepto de desarrollo sustentable", indicador:"Recordar", nivel:1 },
+
+  // FUNDAMENTOS DE LA ADMINISTRACIÓN II
+  { materia:"Fundamentos de la Administración II", area:"Ciencias Sociales", contenido:"Reconoce técnicas de administración", indicador:"Recordar", nivel:1 },
+  { materia:"Fundamentos de la Administración II", area:"Ciencias Sociales", contenido:"Reconoce objetivos de la administración", indicador:"Recordar", nivel:1 },
+  { materia:"Fundamentos de la Administración II", area:"Ciencias Sociales", contenido:"Compara etapas del proceso administrativo", indicador:"Comprender", nivel:2 },
+  { materia:"Fundamentos de la Administración II", area:"Ciencias Sociales", contenido:"Compara implementación de etapas", indicador:"Comprender", nivel:2 },
+  { materia:"Fundamentos de la Administración II", area:"Ciencias Sociales", contenido:"Interpreta función de recursos", indicador:"Comprender", nivel:2 },
+  { materia:"Fundamentos de la Administración II", area:"Ciencias Sociales", contenido:"Aplica racionalidad económica", indicador:"Aplicar", nivel:3 },
+  { materia:"Fundamentos de la Administración II", area:"Ciencias Sociales", contenido:"Analiza uso eficiente de recursos y control", indicador:"Comprender", nivel:2 },
+  { materia:"Fundamentos de la Administración II", area:"Ciencias Sociales", contenido:"Vincula sistemas de producción", indicador:"Recordar", nivel:1 },
+  { materia:"Fundamentos de la Administración II", area:"Ciencias Sociales", contenido:"Vincula sistemas financieros", indicador:"Recordar", nivel:1 },
+  { materia:"Fundamentos de la Administración II", area:"Ciencias Sociales", contenido:"Vincula diferentes sistemas", indicador:"Comprender", nivel:2 },
+  { materia:"Fundamentos de la Administración II", area:"Ciencias Sociales", contenido:"Analiza cultura organizacional", indicador:"Recordar", nivel:1 },
+  { materia:"Fundamentos de la Administración II", area:"Ciencias Sociales", contenido:"Aplica proceso administrativo en gestión de recursos", indicador:"Aplicar", nivel:3 },
+  { materia:"Fundamentos de la Administración II", area:"Ciencias Sociales", contenido:"Aplica función administrativa del Estado", indicador:"Aplicar", nivel:3 },
+  { materia:"Fundamentos de la Administración II", area:"Ciencias Sociales", contenido:"Aplica administración como herramienta social", indicador:"Aplicar", nivel:3 },
+  { materia:"Fundamentos de la Administración II", area:"Ciencias Sociales", contenido:"Aplica importancia de administración en organizaciones", indicador:"Aplicar", nivel:3 },
+
+  // ECONOMÍA II
+  { materia:"Economía II", area:"Ciencias Sociales", contenido:"Progresión 1: Identifica concepto y principios de macroeconomía", indicador:"Recordar", nivel:1 },
+  { materia:"Economía II", area:"Ciencias Sociales", contenido:"Progresión 1: Identifica agentes macroeconómicos", indicador:"Recordar", nivel:1 },
+  { materia:"Economía II", area:"Ciencias Sociales", contenido:"Progresión 3: Diferencia problemas macroeconómicos", indicador:"Comprender", nivel:2 },
+  { materia:"Economía II", area:"Ciencias Sociales", contenido:"Progresión 7: Identifica concepto de globalización", indicador:"Recordar", nivel:1 },
+  { materia:"Economía II", area:"Ciencias Sociales", contenido:"Progresión 8: Lista características de tratados comerciales", indicador:"Recordar", nivel:1 },
+  { materia:"Economía II", area:"Ciencias Sociales", contenido:"Progresión 2: Examina ciclos económicos", indicador:"Recordar", nivel:1 },
+  { materia:"Economía II", area:"Ciencias Sociales", contenido:"Progresión 1: Compara funciones de agentes macroeconómicos", indicador:"Comprender", nivel:2 },
+  { materia:"Economía II", area:"Ciencias Sociales", contenido:"Progresión 1: Examina indicadores macroeconómicos", indicador:"Recordar", nivel:1 },
+  { materia:"Economía II", area:"Ciencias Sociales", contenido:"Progresión 1: Identifica organismo encargado de indicadores macroeconómicos", indicador:"Recordar", nivel:1 },
+  { materia:"Economía II", area:"Ciencias Sociales", contenido:"Progresión 5: Clasifica cuentas nacionales", indicador:"Comprender", nivel:2 },
+  { materia:"Economía II", area:"Ciencias Sociales", contenido:"Progresión 5: Diferencia políticas económicas", indicador:"Comprender", nivel:2 },
+  { materia:"Economía II", area:"Ciencias Sociales", contenido:"Progresión 5: Examina modelos keynesiano y monetarista", indicador:"Recordar", nivel:1 },
+  { materia:"Economía II", area:"Ciencias Sociales", contenido:"Progresión 5: Diferencia políticas económicas (2)", indicador:"Comprender", nivel:2 },
+  { materia:"Economía II", area:"Ciencias Sociales", contenido:"Progresión 5: Diferencia políticas económicas (3)", indicador:"Recordar", nivel:1 },
+  { materia:"Economía II", area:"Ciencias Sociales", contenido:"Progresión 8: Identifica tratados internacionales de México", indicador:"Recordar", nivel:1 },
+
+  // CULTURA DIGITAL II
+  { materia:"Cultura Digital II", area:"Informática", contenido:"TICCAD de libre acceso", indicador:"Recordar", nivel:1 },
+  { materia:"Cultura Digital II", area:"Informática", contenido:"Trabajo colaborativo digital", indicador:"Aplicar", nivel:3 },
+  { materia:"Cultura Digital II", area:"Informática", contenido:"TICCAD de libre acceso (comprensión)", indicador:"Comprender", nivel:2 },
+  { materia:"Cultura Digital II", area:"Informática", contenido:"TICCAD de libre acceso (comprensión 2)", indicador:"Comprender", nivel:2 },
+  { materia:"Cultura Digital II", area:"Informática", contenido:"Recuerda definición de 'Investigación digital'", indicador:"Recordar", nivel:1 },
+  { materia:"Cultura Digital II", area:"Informática", contenido:"Implementa fórmula en Excel", indicador:"Aplicar", nivel:3 },
+  { materia:"Cultura Digital II", area:"Informática", contenido:"Clasifica técnicas de investigación digital", indicador:"Comprender", nivel:2 },
+  { materia:"Cultura Digital II", area:"Informática", contenido:"Clasifica cadena de valor de los datos", indicador:"Comprender", nivel:2 },
+  { materia:"Cultura Digital II", area:"Informática", contenido:"Diferencia informática, análisis de datos y derecho de autor", indicador:"Comprender", nivel:2 },
+  { materia:"Cultura Digital II", area:"Informática", contenido:"Interpreta tipos de medida", indicador:"Comprender", nivel:2 },
+  { materia:"Cultura Digital II", area:"Informática", contenido:"Ejemplifica herramientas digitales", indicador:"Comprender", nivel:2 },
+  { materia:"Cultura Digital II", area:"Informática", contenido:"Identifica herramientas para crear páginas web", indicador:"Recordar", nivel:1 },
+  { materia:"Cultura Digital II", area:"Informática", contenido:"Reconoce funciones de una página web", indicador:"Recordar", nivel:1 },
+  { materia:"Cultura Digital II", area:"Informática", contenido:"Identifica sitio web para trabajo colaborativo", indicador:"Recordar", nivel:1 },
+  { materia:"Cultura Digital II", area:"Informática", contenido:"Trabajo colaborativo digital (comprender)", indicador:"Comprender", nivel:2 },
+
+  // TALLER DE CULTURA DIGITAL
+  { materia:"Taller de Cultura Digital", area:"Informática", contenido:"Enlista características de herramientas digitales", indicador:"Recordar", nivel:1 },
+  { materia:"Taller de Cultura Digital", area:"Informática", contenido:"Reconoce definición de 'Storyboard'", indicador:"Recordar", nivel:1 },
+  { materia:"Taller de Cultura Digital", area:"Informática", contenido:"Clasifica beneficios de creatividad digital", indicador:"Comprender", nivel:2 },
+  { materia:"Taller de Cultura Digital", area:"Informática", contenido:"Comprende tipos de software", indicador:"Comprender", nivel:2 },
+  { materia:"Taller de Cultura Digital", area:"Informática", contenido:"Asocia ejemplos de fuentes electrónicas confiables", indicador:"Comprender", nivel:2 },
+  { materia:"Taller de Cultura Digital", area:"Informática", contenido:"Recupera información sobre tipos de redes", indicador:"Recordar", nivel:1 },
+  { materia:"Taller de Cultura Digital", area:"Informática", contenido:"Infiere definición de 'Topologías de red'", indicador:"Comprender", nivel:2 },
+  { materia:"Taller de Cultura Digital", area:"Informática", contenido:"Asocia palabras faltantes en medios de transmisión", indicador:"Comprender", nivel:2 },
+  { materia:"Taller de Cultura Digital", area:"Informática", contenido:"Recuerda definición de 'Topologías de Red'", indicador:"Recordar", nivel:1 },
+  { materia:"Taller de Cultura Digital", area:"Informática", contenido:"Recupera correspondencia con redes WAN", indicador:"Recordar", nivel:1 },
+  { materia:"Taller de Cultura Digital", area:"Informática", contenido:"Recuerda definición de 'Inteligencia artificial'", indicador:"Recordar", nivel:1 },
+  { materia:"Taller de Cultura Digital", area:"Informática", contenido:"Recuerda definición de 'Internet de las cosas'", indicador:"Recordar", nivel:1 },
+  { materia:"Taller de Cultura Digital", area:"Informática", contenido:"Construye lista ordenada sobre Revolución Industrial 4.0", indicador:"Aplicar", nivel:3 },
+  { materia:"Taller de Cultura Digital", area:"Informática", contenido:"Infiere definición de 'Ciencia de datos'", indicador:"Comprender", nivel:2 },
+  { materia:"Taller de Cultura Digital", area:"Informática", contenido:"Recuerda definición de 'Robótica'", indicador:"Recordar", nivel:1 },
+
+  // TEMAS SELECTOS DE MATEMÁTICAS I
+  { materia:"Temas Selectos de Matemáticas I", area:"MATEMÁTICAS", contenido:"Aplica condiciones de congruencia", indicador:"Recordar", nivel:1 },
+  { materia:"Temas Selectos de Matemáticas I", area:"MATEMÁTICAS", contenido:"Aplica funciones trigonométricas", indicador:"Comprender", nivel:2 },
+  { materia:"Temas Selectos de Matemáticas I", area:"MATEMÁTICAS", contenido:"Explora recíproco del Teorema de Pitágoras", indicador:"Recordar", nivel:1 },
+  { materia:"Temas Selectos de Matemáticas I", area:"MATEMÁTICAS", contenido:"Explora recíproco del Teorema de Pitágoras (comprensión)", indicador:"Comprender", nivel:2 },
+  { materia:"Temas Selectos de Matemáticas I", area:"MATEMÁTICAS", contenido:"Aplica fórmula punto-pendiente", indicador:"Comprender", nivel:2 },
+  { materia:"Temas Selectos de Matemáticas I", area:"MATEMÁTICAS", contenido:"Aplica concepto de recta pendiente ordenada al origen", indicador:"Recordar", nivel:1 },
+  { materia:"Temas Selectos de Matemáticas I", area:"MATEMÁTICAS", contenido:"Aplica concepto y elementos de la parábola", indicador:"Recordar", nivel:1 },
+  { materia:"Temas Selectos de Matemáticas I", area:"MATEMÁTICAS", contenido:"Aplica concepto y elementos de la parábola (comprensión)", indicador:"Comprender", nivel:2 },
+  { materia:"Temas Selectos de Matemáticas I", area:"MATEMÁTICAS", contenido:"Aplica concepto y elementos de la circunferencia", indicador:"Recordar", nivel:1 },
+  { materia:"Temas Selectos de Matemáticas I", area:"MATEMÁTICAS", contenido:"Resuelve problema con conceptos de circunferencia", indicador:"Comprender", nivel:2 },
+  { materia:"Temas Selectos de Matemáticas I", area:"MATEMÁTICAS", contenido:"Aplica conceptos de circunferencia fuera del origen", indicador:"Comprender", nivel:2 },
+  { materia:"Temas Selectos de Matemáticas I", area:"MATEMÁTICAS", contenido:"Aplica concepto y elementos de la elipse", indicador:"Recordar", nivel:1 },
+  { materia:"Temas Selectos de Matemáticas I", area:"MATEMÁTICAS", contenido:"Utiliza fórmulas de elipse (origen y fuera)", indicador:"Comprender", nivel:2 },
+  { materia:"Temas Selectos de Matemáticas I", area:"MATEMÁTICAS", contenido:"Utiliza fórmulas de elipse fuera del origen", indicador:"Comprender", nivel:2 },
+  { materia:"Temas Selectos de Matemáticas I", area:"MATEMÁTICAS", contenido:"Identificación de la moda", indicador:"Aplicar", nivel:3 },
+
+  // TEMAS SELECTOS DE MATEMÁTICAS II
+  { materia:"Temas Selectos de Matemáticas II", area:"MATEMÁTICAS", contenido:"Interpretación de simetría en boxplot", indicador:"Recordar", nivel:1 },
+  { materia:"Temas Selectos de Matemáticas II", area:"MATEMÁTICAS", contenido:"Cálculo de desviación estándar muestral", indicador:"Comprender", nivel:2 },
+  { materia:"Temas Selectos de Matemáticas II", area:"MATEMÁTICAS", contenido:"Definición de muestreo probabilístico", indicador:"Aplicar", nivel:3 },
+  { materia:"Temas Selectos de Matemáticas II", area:"MATEMÁTICAS", contenido:"Concepto del Teorema del Límite Central", indicador:"Comprender", nivel:2 },
+  { materia:"Temas Selectos de Matemáticas II", area:"MATEMÁTICAS", contenido:"Criterio de tamaño de muestra", indicador:"Comprender", nivel:2 },
+  { materia:"Temas Selectos de Matemáticas II", area:"MATEMÁTICAS", contenido:"Significado del nivel de confianza", indicador:"Aplicar", nivel:3 },
+  { materia:"Temas Selectos de Matemáticas II", area:"MATEMÁTICAS", contenido:"Cálculo del límite inferior de un IC", indicador:"Comprender", nivel:2 },
+  { materia:"Temas Selectos de Matemáticas II", area:"MATEMÁTICAS", contenido:"Significado de alfa (α)", indicador:"Aplicar", nivel:3 },
+  { materia:"Temas Selectos de Matemáticas II", area:"MATEMÁTICAS", contenido:"Objetivo de la prueba t independiente", indicador:"Aplicar", nivel:3 },
+  { materia:"Temas Selectos de Matemáticas II", area:"MATEMÁTICAS", contenido:"Cálculo de grados de libertad", indicador:"Comprender", nivel:2 },
+  { materia:"Temas Selectos de Matemáticas II", area:"MATEMÁTICAS", contenido:"Diferenciación entre modelos Z y t", indicador:"Comprender", nivel:2 },
+  { materia:"Temas Selectos de Matemáticas II", area:"MATEMÁTICAS", contenido:"Identificación de la hipótesis nula", indicador:"Recordar", nivel:1 },
+  { materia:"Temas Selectos de Matemáticas II", area:"MATEMÁTICAS", contenido:"Decisión estadística con p-valor", indicador:"Recordar", nivel:1 },
+  { materia:"Temas Selectos de Matemáticas II", area:"MATEMÁTICAS", contenido:"Rango del coeficiente de Pearson", indicador:"Aplicar", nivel:3 },
+  { materia:"Temas Selectos de Matemáticas II", area:"MATEMÁTICAS", contenido:"Traducción de enunciados verbales a expresiones algebraicas", indicador:"Recordar", nivel:1 },
+
+  // PENSAMIENTO MATEMÁTICO II
+  { materia:"Pensamiento Matemático II", area:"MATEMÁTICAS", contenido:"Traducción de enunciados verbales a expresiones algebraicas", indicador:"Recordar", nivel:1 },
+  { materia:"Pensamiento Matemático II", area:"MATEMÁTICAS", contenido:"Identificar y clasificar expresiones algebraicas", indicador:"Recordar", nivel:1 },
+  { materia:"Pensamiento Matemático II", area:"MATEMÁTICAS", contenido:"Aplicación de aritmética y álgebra con monomios y binomios", indicador:"Recordar", nivel:1 },
+  { materia:"Pensamiento Matemático II", area:"MATEMÁTICAS", contenido:"Aplicación de aritmética y álgebra con monomios y binomios (2)", indicador:"Recordar", nivel:1 },
+  { materia:"Pensamiento Matemático II", area:"MATEMÁTICAS", contenido:"Aplicación de aritmética y álgebra con monomios y binomios (3)", indicador:"Recordar", nivel:1 },
+  { materia:"Pensamiento Matemático II", area:"MATEMÁTICAS", contenido:"Productos notables a partir de análisis de componentes", indicador:"Comprender", nivel:2 },
+  { materia:"Pensamiento Matemático II", area:"MATEMÁTICAS", contenido:"Aplicación con trinomios y polinomios", indicador:"Comprender", nivel:2 },
+  { materia:"Pensamiento Matemático II", area:"MATEMÁTICAS", contenido:"Productos notables con trinomios y polinomios", indicador:"Comprender", nivel:2 },
+  { materia:"Pensamiento Matemático II", area:"MATEMÁTICAS", contenido:"Aplicación con trinomios y polinomios (2)", indicador:"Recordar", nivel:1 },
+  { materia:"Pensamiento Matemático II", area:"MATEMÁTICAS", contenido:"Productos notables y factorización", indicador:"Comprender", nivel:2 },
+  { materia:"Pensamiento Matemático II", area:"MATEMÁTICAS", contenido:"Productos notables", indicador:"Comprender", nivel:2 },
+  { materia:"Pensamiento Matemático II", area:"MATEMÁTICAS", contenido:"Concepto de igualdades a partir de ecuaciones de primer grado", indicador:"Comprender", nivel:2 },
+  { materia:"Pensamiento Matemático II", area:"MATEMÁTICAS", contenido:"Plantea y resuelve ecuaciones lineales de primer grado", indicador:"Aplicar", nivel:3 },
+  { materia:"Pensamiento Matemático II", area:"MATEMÁTICAS", contenido:"Plantea y resuelve ecuaciones de segundo grado", indicador:"Comprender", nivel:2 },
+  { materia:"Pensamiento Matemático II", area:"MATEMÁTICAS", contenido:"Plantea y resuelve ecuaciones de segundo grado (aplicar)", indicador:"Aplicar", nivel:3 },
+
+  // TALLER DE PROBABILIDAD Y ESTADÍSTICA II
+  { materia:"Taller de Probabilidad y Estadística II", area:"MATEMÁTICAS", contenido:"Identificación de la moda", indicador:"Recordar", nivel:1 },
+  { materia:"Taller de Probabilidad y Estadística II", area:"MATEMÁTICAS", contenido:"Interpretación de simetría en boxplot", indicador:"Comprender", nivel:2 },
+  { materia:"Taller de Probabilidad y Estadística II", area:"MATEMÁTICAS", contenido:"Cálculo de desviación estándar muestral", indicador:"Aplicar", nivel:3 },
+  { materia:"Taller de Probabilidad y Estadística II", area:"MATEMÁTICAS", contenido:"Definición de muestreo probabilístico", indicador:"Recordar", nivel:1 },
+  { materia:"Taller de Probabilidad y Estadística II", area:"MATEMÁTICAS", contenido:"Concepto del Teorema del Límite Central", indicador:"Comprender", nivel:2 },
+  { materia:"Taller de Probabilidad y Estadística II", area:"MATEMÁTICAS", contenido:"Significado del nivel de confianza", indicador:"Comprender", nivel:2 },
+  { materia:"Taller de Probabilidad y Estadística II", area:"MATEMÁTICAS", contenido:"Cálculo del límite inferior de un IC", indicador:"Aplicar", nivel:3 },
+  { materia:"Taller de Probabilidad y Estadística II", area:"MATEMÁTICAS", contenido:"Diferenciación entre modelos Z y t", indicador:"Comprender", nivel:2 },
+  { materia:"Taller de Probabilidad y Estadística II", area:"MATEMÁTICAS", contenido:"Significado de alfa (α)", indicador:"Comprender", nivel:2 },
+  { materia:"Taller de Probabilidad y Estadística II", area:"MATEMÁTICAS", contenido:"Objetivo de la prueba t independiente", indicador:"Recordar", nivel:1 },
+  { materia:"Taller de Probabilidad y Estadística II", area:"MATEMÁTICAS", contenido:"Rango del coeficiente de Pearson", indicador:"Recordar", nivel:1 },
+  { materia:"Taller de Probabilidad y Estadística II", area:"MATEMÁTICAS", contenido:"Interpretación de correlación fuerte", indicador:"Comprender", nivel:2 },
+  { materia:"Taller de Probabilidad y Estadística II", area:"MATEMÁTICAS", contenido:"Predicción con modelo lineal", indicador:"Aplicar", nivel:3 },
+  { materia:"Taller de Probabilidad y Estadística II", area:"MATEMÁTICAS", contenido:"Tipos de variables aplicables", indicador:"Recordar", nivel:1 },
+  { materia:"Taller de Probabilidad y Estadística II", area:"MATEMÁTICAS", contenido:"Frecuencia esperada en tablas", indicador:"Aplicar", nivel:3 },
+
+  // TALLER DE PENSAMIENTO VARIACIONAL II
+  { materia:"Taller de Pensamiento Variacional II", area:"MATEMÁTICAS", contenido:"Análisis de pequeñas variaciones de una función", indicador:"Recordar", nivel:1 },
+  { materia:"Taller de Pensamiento Variacional II", area:"MATEMÁTICAS", contenido:"Análisis de pequeñas variaciones (comprensión)", indicador:"Comprender", nivel:2 },
+  { materia:"Taller de Pensamiento Variacional II", area:"MATEMÁTICAS", contenido:"Análisis de pequeñas variaciones (comprensión 2)", indicador:"Comprender", nivel:2 },
+  { materia:"Taller de Pensamiento Variacional II", area:"MATEMÁTICAS", contenido:"Estudio de integral definida e indefinida", indicador:"Recordar", nivel:1 },
+  { materia:"Taller de Pensamiento Variacional II", area:"MATEMÁTICAS", contenido:"Estudio de integral definida e indefinida (2)", indicador:"Recordar", nivel:1 },
+  { materia:"Taller de Pensamiento Variacional II", area:"MATEMÁTICAS", contenido:"Integración como operación inversa de derivación", indicador:"Comprender", nivel:2 },
+  { materia:"Taller de Pensamiento Variacional II", area:"MATEMÁTICAS", contenido:"Implementación de GeoGebra", indicador:"Comprender", nivel:2 },
+  { materia:"Taller de Pensamiento Variacional II", area:"MATEMÁTICAS", contenido:"Integración como operación inversa (aplicar)", indicador:"Aplicar", nivel:3 },
+  { materia:"Taller de Pensamiento Variacional II", area:"MATEMÁTICAS", contenido:"Estudio de integral definida e indefinida (3)", indicador:"Recordar", nivel:1 },
+  { materia:"Taller de Pensamiento Variacional II", area:"MATEMÁTICAS", contenido:"Estudio de integral definida e indefinida (4)", indicador:"Recordar", nivel:1 },
+  { materia:"Taller de Pensamiento Variacional II", area:"MATEMÁTICAS", contenido:"Integración como operación inversa (comprensión)", indicador:"Comprender", nivel:2 },
+  { materia:"Taller de Pensamiento Variacional II", area:"MATEMÁTICAS", contenido:"Estudio de integral definida e indefinida (5)", indicador:"Recordar", nivel:1 },
+  { materia:"Taller de Pensamiento Variacional II", area:"MATEMÁTICAS", contenido:"Implementación de GeoGebra (aplicar)", indicador:"Aplicar", nivel:3 },
+  { materia:"Taller de Pensamiento Variacional II", area:"MATEMÁTICAS", contenido:"Estudio de integral definida e indefinida (comprensión)", indicador:"Comprender", nivel:2 },
+  { materia:"Taller de Pensamiento Variacional II", area:"MATEMÁTICAS", contenido:"Estudio de integral definida e indefinida (6)", indicador:"Recordar", nivel:1 },
+];
+
+// ============================================================
+// HELPERS
+// ============================================================
+const NIVEL_LABEL = { 1:"Recordar", 2:"Comprender", 3:"Aplicar" };
+
+const AREA_CSS = {
+  "inglés": "area-ingles",
+  "CIENCIAS NATURALES": "area-ciencias",
+  "Humanidades": "area-humanidades",
+  "Óptativa de Humanidades": "area-humanidades",
+  "Recurso Sociocognitivo de Conciencia Histórica": "area-historia",
+  "Lengua y Comunicación": "area-lengua",
+  "Ciencias Sociales": "area-sociales",
+  "MATEMÁTICAS": "area-matematicas",
+  "Informática": "area-informatica"
+};
+
+function getAreaCss(area) {
+  return AREA_CSS[area] || "area-ingles";
+}
+
+function getAreaLabel(area) {
+  const map = {
+    "inglés":"Inglés",
+    "CIENCIAS NATURALES":"Ciencias Naturales",
+    "Humanidades":"Humanidades",
+    "Óptativa de Humanidades":"Humanidades",
+    "Recurso Sociocognitivo de Conciencia Histórica":"Historia",
+    "Lengua y Comunicación":"Lengua y Com.",
+    "Ciencias Sociales":"Ciencias Sociales",
+    "MATEMÁTICAS":"Matemáticas",
+    "Informática":"Informática"
+  };
+  return map[area] || area;
+}
+
+// Group by materia
+function groupByMateria(rows) {
+  const map = {};
+  for (const r of rows) {
+    if (!map[r.materia]) map[r.materia] = { materia: r.materia, area: r.area, rows: [] };
+    map[r.materia].rows.push(r);
+  }
+  return Object.values(map);
+}
+
+const subjects = groupByMateria(DATA);
+
+// ============================================================
+// STATS
+// ============================================================
+function buildStats() {
+  const total = DATA.length;
+  const materias = subjects.length;
+  const n1 = DATA.filter(r=>r.nivel===1).length;
+  const n2 = DATA.filter(r=>r.nivel===2).length;
+  const n3 = DATA.filter(r=>r.nivel===3).length;
+  document.getElementById('statsBar').innerHTML = `
+    <div class="stat-item"><span class="stat-num">${materias}</span><span class="stat-label">Materias</span></div>
+    <div class="stat-item"><span class="stat-num">${total}</span><span class="stat-label">Reactivos totales</span></div>
+    <div class="stat-item"><span class="stat-num" style="color:#4a9eff">${n1}</span><span class="stat-label">Nivel 1 · Recordar</span></div>
+    <div class="stat-item"><span class="stat-num" style="color:#22c97a">${n2}</span><span class="stat-label">Nivel 2 · Comprender</span></div>
+    <div class="stat-item"><span class="stat-num" style="color:#ff7043">${n3}</span><span class="stat-label">Nivel 3 · Aplicar</span></div>
+  `;
+}
+
+// ============================================================
+// CARDS
+// ============================================================
+let activeFilter = 'all';
+
+function filterArea(area, el) {
+  activeFilter = area;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderCards();
+}
+
+function renderCards() {
+  const grid = document.getElementById('subjectsGrid');
+  const filtered = activeFilter === 'all' ? subjects : subjects.filter(s => s.area === activeFilter);
+  grid.innerHTML = filtered.map(s => cardHTML(s)).join('');
+}
+
+function cardHTML(s) {
+  const rows = s.rows;
+  const n1 = rows.filter(r=>r.nivel===1).length;
+  const n2 = rows.filter(r=>r.nivel===2).length;
+  const n3 = rows.filter(r=>r.nivel===3).length;
+  const total = rows.length;
+  const areaCss = getAreaCss(s.area);
+  const areaLabel = getAreaLabel(s.area);
+
+  const p1 = total ? Math.round(n1/total*100) : 0;
+  const p2 = total ? Math.round(n2/total*100) : 0;
+  const p3 = total ? Math.round(n3/total*100) : 0;
+
+  const safeId = s.materia.replace(/[^a-zA-Z0-9]/g,'_');
+
+  return `
+  <div class="subject-card" id="card_${safeId}">
+    <div class="card-header">
+      <div class="area-tag ${areaCss}">${areaLabel}</div>
+      <div class="card-title">${s.materia}</div>
+      <div class="card-count">${total} reactivos registrados</div>
+    </div>
+    <div class="nivel-bars">
+      ${[{l:'Recordar',p:p1,cls:'bar-recordar'},{l:'Comprender',p:p2,cls:'bar-comprender'},{l:'Aplicar',p:p3,cls:'bar-aplicar'}].map(b=>`
+        <div class="nivel-wrap">
+          <div class="nivel-seg"><div class="nivel-seg-fill ${b.cls}" style="width:${b.p}%"></div></div>
+          <div class="nivel-label">${b.p}%</div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="dist-row">
+      ${n1?`<span class="dist-pill pill-recordar">N1: ${n1}</span>`:''}
+      ${n2?`<span class="dist-pill pill-comprender">N2: ${n2}</span>`:''}
+      ${n3?`<span class="dist-pill pill-aplicar">N3: ${n3}</span>`:''}
+    </div>
+    <div class="card-footer">
+      <button class="btn-detail" onclick="openModal('${s.materia.replace(/'/g,"\\'")}')">Ver ${total} registros</button>
+      <button class="btn-pdf" onclick="downloadPDF('${s.materia.replace(/'/g,"\\'")}')">⬇ PDF</button>
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+function openModal(materia) {
+  const s = subjects.find(x=>x.materia===materia);
+  if(!s) return;
+  document.getElementById('modalAreaTag').textContent = getAreaLabel(s.area);
+  document.getElementById('modalAreaTag').className = `area-tag ${getAreaCss(s.area)}`;
+  document.getElementById('modalSubjectName').textContent = s.materia;
+  document.getElementById('modalMeta').textContent = `${s.rows.length} reactivos · Área: ${s.area}`;
+
+  const tbody = document.getElementById('modalTbody');
+  tbody.innerHTML = s.rows.map((r,i)=>`
+    <tr>
+      <td class="row-num">${i+1}</td>
+      <td>${r.contenido}</td>
+      <td>${r.indicador}</td>
+      <td><span class="nivel-badge nb-${r.nivel}"><span class="nivel-dot"></span>${r.nivel} – ${NIVEL_LABEL[r.nivel]}</span></td>
+    </tr>
+  `).join('');
+
+  document.getElementById('modalPdfBtn').onclick = () => downloadPDF(materia);
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeModalOnBg(e) {
+  if(e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+// ============================================================
+// PDF DOWNLOAD
+// ============================================================
+function downloadPDF(materia) {
+  const { jsPDF } = window.jspdf;
+  const s = subjects.find(x=>x.materia===materia);
+  if(!s) return;
+
+  const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+  const W = doc.internal.pageSize.getWidth();
+
+  // Header bg
+  doc.setFillColor(26,26,46);
+  doc.rect(0,0,W,40,'F');
+
+  // Badge
+  doc.setFontSize(7);
+  doc.setTextColor(212,160,23);
+  doc.text('COBAED · Tabla de Especificación · Ciclo 2026B', 14, 12);
+
+  // Title
+  doc.setFontSize(15);
+  doc.setTextColor(255,255,255);
+  doc.setFont('helvetica','bold');
+  const lines = doc.splitTextToSize(s.materia, W-28);
+  doc.text(lines, 14, 22);
+
+  // Area & count
+  doc.setFontSize(8);
+  doc.setTextColor(180,180,180);
+  doc.setFont('helvetica','normal');
+  doc.text(`Área: ${s.area}   ·   ${s.rows.length} reactivos`, 14, 38);
+
+  // Stats row
+  const n1=s.rows.filter(r=>r.nivel===1).length;
+  const n2=s.rows.filter(r=>r.nivel===2).length;
+  const n3=s.rows.filter(r=>r.nivel===3).length;
+
+  doc.setFillColor(245,240,232);
+  doc.rect(0,40,W,14,'F');
+  doc.setFontSize(8);
+  [[`N1 · Recordar: ${n1}`,14,49],[`N2 · Comprender: ${n2}`,75,49],[`N3 · Aplicar: ${n3}`,145,49]].forEach(([txt,x,y])=>{
+    doc.setTextColor(26,26,46);
+    doc.setFont('helvetica','bold');
+    doc.text(txt, x, y);
+  });
+
+  // Table
+  doc.autoTable({
+    startY: 58,
+    head: [['#','Contenido Formativo','Indicador de Nivel Cognitivo','Nivel Cognitivo']],
+    body: s.rows.map((r,i)=>[
+      i+1,
+      r.contenido,
+      r.indicador,
+      `${r.nivel} – ${NIVEL_LABEL[r.nivel]}`
+    ]),
+    styles: { fontSize:7.5, cellPadding:3, lineColor:[220,215,205], lineWidth:0.3 },
+    headStyles: { fillColor:[26,26,46], textColor:255, fontStyle:'bold', fontSize:7 },
+    alternateRowStyles: { fillColor:[248,245,240] },
+    columnStyles: {
+      0: { cellWidth:9, halign:'center', textColor:[120,115,110] },
+      3: { cellWidth:30, halign:'center' }
+    },
+    didDrawCell(data) {
+      if(data.section==='body' && data.column.index===3) {
+        const val = s.rows[data.row.index]?.nivel;
+        const colors = { 1:[74,158,255], 2:[34,201,122], 3:[255,112,67] };
+        const c = colors[val] || [120,120,120];
+        doc.setDrawColor(...c);
+        doc.setLineWidth(0.8);
+        doc.line(data.cell.x, data.cell.y+1, data.cell.x, data.cell.y+data.cell.height-1);
+        doc.setLineWidth(0.3);
+      }
+    },
+    margin:{left:10,right:10}
+  });
+
+  // Footer
+  const pCount = doc.internal.getNumberOfPages();
+  for(let i=1;i<=pCount;i++){
+    doc.setPage(i);
+    doc.setFontSize(7);
+    doc.setTextColor(160,155,145);
+    doc.text(`COBAED · ${s.materia}`, 10, doc.internal.pageSize.getHeight()-7);
+    doc.text(`Pág. ${i} / ${pCount}`, W-25, doc.internal.pageSize.getHeight()-7);
+  }
+
+  const filename = s.materia.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ]/g,'').replace(/\s+/g,'_').substring(0,40);
+  doc.save(`TE_${filename}.pdf`);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+buildStats();
+renderCards();
+</script>
+</body>
+</html>
